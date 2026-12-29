@@ -1,0 +1,2 @@
+# Subprojects take this one over (yield)
+option('introspection', type: 'feature', value: 'disabled')
