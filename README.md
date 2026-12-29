@@ -12,7 +12,7 @@ ConvertSave bundles conversion tools to work offline. This repository builds tho
 
 - **Platforms**: macOS (Intel + Apple Silicon), Linux
 - **Features**: Q16, HDRI, HEIC/JPEG/PNG/TIFF/WebP support (built-in coders)
-- **macOS**: All dependencies bundled (freetype, jpeg, png, etc.)
+- **macOS**: All dependencies bundled (freetype, jpeg, png, etc.). SVG support is added afterwards, see `imagemagick/macos/`
 - **Windows**: Use official portable builds from ImageMagick.org
 - **Workflow**: `.github/workflows/build-imagemagick.yml`
 

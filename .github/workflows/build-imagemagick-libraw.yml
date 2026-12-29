@@ -289,6 +289,17 @@ jobs:
           echo "Contents of archive:"
           tar -tzf imagemagick-macos-x86_64.tar.gz | head -20
 
+      - name: Check out the package test
+        uses: actions/checkout@v4
+        with:
+          path: libraries
+
+      - name: Check that the package can draw an SVG
+        # xcpkg builds ImageMagick without an SVG reader. This stops such a
+        # package before it replaces the one customers download. Add the reader
+        # with imagemagick/macos/build-svg-module.sh.
+        run: python3 libraries/imagemagick/macos/test-svg.py repack
+
       - name: Upload ImageMagick artifact
         uses: actions/upload-artifact@v4
         with:
@@ -482,6 +493,17 @@ jobs:
           ls -lh imagemagick-macos-arm64.tar.gz
           echo "Contents of archive:"
           tar -tzf imagemagick-macos-arm64.tar.gz | head -20
+
+      - name: Check out the package test
+        uses: actions/checkout@v4
+        with:
+          path: libraries
+
+      - name: Check that the package can draw an SVG
+        # xcpkg builds ImageMagick without an SVG reader. This stops such a
+        # package before it replaces the one customers download. Add the reader
+        # with imagemagick/macos/build-svg-module.sh.
+        run: python3 libraries/imagemagick/macos/test-svg.py repack
 
       - name: Upload ImageMagick artifact
         uses: actions/upload-artifact@v4
