@@ -1,0 +1,47 @@
+name: Test the Mac ImageMagick packages
+
+# Publishes nothing: it can only read this repository.
+# Run by hand, it tests the packages customers download now. To test a package
+# before it is published, push a branch test/... with it in candidate/.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["test/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15-intel, arch: x86_64 }
+          - { runner: macos-26-intel, arch: x86_64 }
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-26, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      PACKAGE: imagemagick-macos-${{ matrix.arch }}.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Get the package
+        run: |
+          mkdir live package
+          curl -sSfL -o "live/$PACKAGE" "https://github.com/$GITHUB_REPOSITORY/releases/download/latest/$PACKAGE"
+          if [ -f "candidate/$PACKAGE" ]; then FROM=candidate; else FROM=live; fi
+          echo "Testing the $FROM package on macOS $(sw_vers -productVersion) $(uname -m)"
+          shasum -a 256 "$FROM/$PACKAGE"
+          tar xzf "$FROM/$PACKAGE" -C package
+
+      - name: Draw an SVG
+        run: python3 imagemagick/macos/test-svg.py package
+
+      - name: Extra tests of the branch
+        if: hashFiles('candidate/extra.sh') != ''
+        run: bash candidate/extra.sh
